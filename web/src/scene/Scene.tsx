@@ -5,6 +5,7 @@ import { EffectComposer, Bloom, DepthOfField, SMAA } from '@react-three/postproc
 import * as THREE from 'three'
 import Env from './Env'
 import { FOCUS_POINTS, FRAMES_PER_NODE } from '../data/focusPoints'
+import { stableViewportHeight } from '../stableViewport'
 
 useGLTF.preload(`${import.meta.env.BASE_URL}models/me.glb`)
 
@@ -116,7 +117,17 @@ function Man2({
     parallax: 4,
     parallaxEase: 0.1,
     mobilePullback: 1.2,
-    mobileTimelineShift: 0.12,
+    // 폰(이력 구간): 지금 보는 스티커가 화면의 이 위치에 오도록 카메라를 평행 이동한다.
+    // 단위 = NDC(-1~1). x 0 = 가로 가운데, y 0.5 = 위에서 25% 지점(아래 카드와 겹치지 않게)
+    // (원래는 고정 비율로 왼쪽 이동만 했는데, 정거장마다 스티커 위치가 달라 화면 밖으로 잘리기도 했다)
+    mobileFocusX: 0,
+    mobileFocusY: 0.5,
+    // 폰: 카드 윗변이 화면 50% 지점에 오면 그 스티커에 도착(데스크톱은 NODE_LINE 30%)
+    mobileNodeLine: 0.5,
+    // 모바일: 스티커 사이 이동을 "다음 이력 카드가 화면에 들어올 때" 하도록 늦춘다.
+    // 구간(이전 카드 → 다음 카드)의 앞 40%는 머무르고, 40%~85%에서 이동, 나머지는 도착 상태.
+    mobileDwellIn: 0.4,
+    mobileDwellOut: 0.15,
   }
 
   const eye = {
@@ -193,6 +204,17 @@ function Man2({
       pmap[n] = anchor
     })
     const pts = POINTS.map((n) => pmap[n] || null)
+    // 첫 화면 앵커(focus-0)도 없어서 오른쪽 뺨 스티커(focus-1)를 대신 쓰고 있었다.
+    // 모바일은 카메라를 초점 기준으로 뒤로 빼기 때문에 얼굴이 그쪽으로 쏠려 보였다 → 얼굴 정면 가운데에 앵커를 만든다.
+    if (!startPoint) {
+      const man: any = clone.getObjectByName('man')
+      if (man) {
+        startPoint = new THREE.Object3D()
+        startPoint.name = 'focus-0'
+        startPoint.position.set(0, 0.55, 0.3) // body 메시 기준: 머리 가로 중심 x≈0, 얼굴 높이, 얼굴 앞면 쪽
+        man.add(startPoint)
+      }
+    }
     // 作品区锚点：优先 focus-works（旧 glb）；缺省（intro3d 统一命名不导）则复用末时间轴节点 focus-M。
     const works = focusNode || pts[pts.length - 1] || null
     // 首页锚点：focus-start / focus-0；都没有则回退首个时间轴节点。
@@ -306,20 +328,27 @@ function Man2({
     // 节点停顿：对每段滚动做停顿重映射——靠近某节点的一段滚动里 s 保持不变（停顿），
     // 段中部快速过渡到下一节点。只改"滚动→s"的节奏，glb 动画仍是 s 的线性函数。
     const d = THREE.MathUtils.clamp(cam.dwell, 0, 0.49)
-    const dwell = (t: number) => {
-      if (d <= 0) return t
-      if (t < d) return 0
-      if (t > 1 - d) return 1
-      return THREE.MathUtils.smoothstep((t - d) / (1 - 2 * d), 0, 1)
+    const dIn = isMobile.current ? cam.mobileDwellIn : d
+    const dOut = isMobile.current ? cam.mobileDwellOut : d
+    const dwellWith = (t: number, a0: number, a1: number) => {
+      if (a0 + a1 <= 0) return t
+      if (t < a0) return 0
+      if (t > 1 - a1) return 1
+      return THREE.MathUtils.smoothstep((t - a0) / (1 - a0 - a1), 0, 1)
     }
+    // 첫 화면 → 첫 스티커는 기존 대칭 리듬, 스티커 → 스티커는 모바일에서 늦춘 리듬
+    const dwell = (t: number) => dwellWith(t, d, d)
+    const dwellNode = (t: number) => dwellWith(t, dIn, dOut)
     let sTarget = THREE.MathUtils.clamp(frameSmooth.current / FRAMES_PER_NODE - 1, -1, M - 1)
     if (els && els.length === M && els.every(Boolean)) {
       // 参考线在视口 NODE_LINE 高度；锚点用条目顶部（文字位置，不含底部大 padding）
-      const refLine = window.scrollY + window.innerHeight * NODE_LINE
+      const vh = stableViewportHeight()
+      const nodeLine = isMobile.current ? cam.mobileNodeLine : NODE_LINE
+      const refLine = window.scrollY + vh * nodeLine
       const tops = els.map((el: any) => el.getBoundingClientRect().top + window.scrollY)
       if (refLine <= tops[0]) {
         // 顶部 → sysu 的渐入段：scrollY=0 时 s=-1（第 0 帧），sysu 到达参考线时 s=0
-        const heroScroll = Math.max(1, tops[0] - window.innerHeight * NODE_LINE)
+        const heroScroll = Math.max(1, tops[0] - vh * nodeLine)
         sTarget = -1 + dwell(THREE.MathUtils.clamp(window.scrollY / heroScroll, 0, 1))
       } else if (refLine >= tops[M - 1]) {
         sTarget = M - 1
@@ -327,7 +356,7 @@ function Man2({
         for (let i = 0; i < M - 1; i++) {
           if (refLine <= tops[i + 1]) {
             const t = (refLine - tops[i]) / Math.max(1, tops[i + 1] - tops[i])
-            sTarget = i + dwell(t)
+            sTarget = i + dwellNode(t)
             break
           }
         }
@@ -443,19 +472,27 @@ function Man2({
       tmpVec.current.add(focusRef.current)
       camera.position.copy(tmpVec.current)
       camera.quaternion.multiplyQuaternions(paraQuat.current, camQuat.current)
-      // 移动端「时间轴阶段」把镜头整体左移，让主体从满宽文字后错开。
-      // 权重：从 Hero 渐入(s: -0.8→0.3)、进入作品区随 smoothOff 渐出 → 无跳变。
-      if (isMobile.current && cam.mobileTimelineShift !== 0) {
-        const tlWeight = THREE.MathUtils.smoothstep(s, -0.8, 0.3) * (1 - smoothOff)
-        if (tlWeight > 0) {
-          // translateX 沿局部 +X（屏幕右）；取负 → 相机左移
-          const dist = camera.position.distanceTo(focusRef.current)
-          camera.translateX(-dist * cam.mobileTimelineShift * tlWeight)
-        }
-      }
       if (camera.fov !== glbCam.fov) {
         camera.fov = glbCam.fov
         camera.updateProjectionMatrix()
+      }
+      // 폰 이력 구간: 초점(지금 스티커)을 화면의 정해진 자리(mobileFocusX/Y)로 옮긴다.
+      // 초점을 카메라 좌표로 바꿔 지금 화면 위치(NDC)를 구하고, 그 차이만큼 카메라를 옆·위아래로 민다.
+      // 가중치: 첫 화면에서 서서히 들어오고(s: -0.8→0.3) 작품 구간에서 서서히 빠진다 → 튐 없음.
+      if (isMobile.current) {
+        const tlWeight = THREE.MathUtils.smoothstep(s, -0.8, 0.3) * (1 - smoothOff)
+        if (tlWeight > 0) {
+          camera.updateMatrixWorld()
+          tmpVec.current.copy(focusRef.current).applyMatrix4(camera.matrixWorldInverse)
+          const depth = -tmpVec.current.z
+          if (depth > 1e-3) {
+            const p = camera.projectionMatrix.elements // p[0] = 1/(aspect·tan), p[5] = 1/tan
+            const ndcX = (tmpVec.current.x * p[0]) / depth
+            const ndcY = (tmpVec.current.y * p[5]) / depth
+            camera.translateX((((ndcX - cam.mobileFocusX) * depth) / p[0]) * tlWeight)
+            camera.translateY((((ndcY - cam.mobileFocusY) * depth) / p[5]) * tlWeight)
+          }
+        }
       }
     }
 

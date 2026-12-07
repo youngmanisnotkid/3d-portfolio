@@ -1,0 +1,13 @@
+{
+  "name": "3d-portfolio-tools",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "swap-stickers": "node swap-sticker-art.mjs"
+  },
+  "dependencies": {
+    "@gltf-transform/core": "^4.1.1",
+    "@gltf-transform/extensions": "^4.1.1",
+    "sharp": "^0.34.1"
+  }
+}
