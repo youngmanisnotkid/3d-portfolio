@@ -1,0 +1,88 @@
+{
+ "headCentre": [
+  0,
+  0.42,
+  0
+ ],
+ "stickers": [
+  {
+   "file": "02-iqos-leader.png",
+   "anchor": "focus-1",
+   "size": 0.143,
+   "roll": -12
+  },
+  {
+   "file": "01-uos-biz.png",
+   "anchor": "focus-2",
+   "size": 0.143,
+   "roll": 8
+  },
+  {
+   "file": "03-slw-2026.png",
+   "anchor": "focus-3",
+   "size": 0.13,
+   "roll": 10
+  },
+  {
+   "file": "04-17-5m-rows.png",
+   "anchor": "focus-4",
+   "size": 0.13,
+   "roll": -8
+  },
+  {
+   "file": "05-waytouos.png",
+   "anchor": "focus-5",
+   "size": 0.13,
+   "roll": 4
+  },
+  {
+   "file": "06-compass.png",
+   "at": [
+    -0.09,
+    0.62,
+    0.26
+   ],
+   "size": 0.069,
+   "roll": 15
+  },
+  {
+   "file": "07-sparkle.png",
+   "at": [
+    0.27,
+    0.5,
+    0.2
+   ],
+   "size": 0.057,
+   "roll": -10
+  },
+  {
+   "file": "08-ai-laptop.png",
+   "at": [
+    -0.29,
+    0.47,
+    0.18
+   ],
+   "size": 0.069,
+   "roll": 20
+  },
+  {
+   "file": "09-path-arrow.png",
+   "at": [
+    0.16,
+    0.03,
+    0.25
+   ],
+   "size": 0.09,
+   "roll": -10
+  }
+ ],
+ "bodyFit": {
+  "mode": "top",
+  "scale": 1.06,
+  "offset": [
+   0,
+   0,
+   0
+  ]
+ }
+}
