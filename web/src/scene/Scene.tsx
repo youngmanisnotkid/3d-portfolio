@@ -54,6 +54,21 @@ function ImageBackground() {
 
 // 所有光源（HDRI 环境 + 半球 + 主/补方向光）
 function Lights() {
+  const keyRef = useRef<any>(null)
+  const camera = useThree((st) => st.camera)
+  // 주 조명이 카메라를 따라 움직인다: 어느 스티커로 가든 늘 같은 방향(카메라 왼쪽 위)에서 비춰
+  // 특정 스티커만 번들거리거나 어두워지지 않는다. 단위 = 카메라 기준(x 오른쪽, y 위, z 뒤)
+  const keyFromCamera = new THREE.Vector3(-2.5, 3.5, 1)
+  const keyTmp = useMemo(() => ({ pos: new THREE.Vector3(), dir: new THREE.Vector3() }), [])
+  useFrame(() => {
+    const l = keyRef.current
+    if (!l) return
+    keyTmp.pos.copy(keyFromCamera).applyQuaternion(camera.quaternion).add(camera.position)
+    l.position.copy(keyTmp.pos)
+    camera.getWorldDirection(keyTmp.dir)
+    l.target.position.copy(camera.position).addScaledVector(keyTmp.dir, 8)
+    l.target.updateMatrixWorld()
+  })
   const c = {
     envIntensity: 0.75,
     hemiIntensity: 1.0,
@@ -80,6 +95,7 @@ function Lights() {
       />
       <hemisphereLight args={[c.hemiSky, c.hemiGround, c.hemiIntensity]} />
       <directionalLight
+        ref={keyRef}
         position={c.keyPos}
         intensity={c.keyIntensity}
         color={c.keyColor}
@@ -157,6 +173,13 @@ function Man2({
       if (o.isMesh) {
         o.castShadow = true
         o.receiveShadow = true
+        // 스티커는 무광 종이처럼: 반사(환경광 반짝임)를 줄여 글자가 하얗게 날아가지 않게
+        if (/^sticker/.test(o.name) && o.material) {
+          o.material.roughness = 1
+          o.material.metalness = 0
+          o.material.envMapIntensity = 0.35
+          o.material.needsUpdate = true
+        }
       }
       if (o.isCamera) glbCam = o
       // 首页锚点：兼容旧名 focus-start 与 intro3d 统一命名 focus-0
@@ -199,7 +222,19 @@ function Man2({
       sticker.geometry.computeBoundingBox()
       const anchor = new THREE.Object3D()
       anchor.name = n
-      sticker.geometry.boundingBox.getCenter(anchor.position)
+      // 상자 중심은 굽은 얼굴 안쪽에 떠 있어 초점이 살짝 빗나간다 → 그 중심에서 가장 가까운 스티커 표면 점
+      const center = sticker.geometry.boundingBox.getCenter(new THREE.Vector3())
+      const pos = sticker.geometry.attributes.position
+      const v = new THREE.Vector3()
+      let best = Infinity
+      for (let j = 0; j < pos.count; j++) {
+        v.fromBufferAttribute(pos, j)
+        const d = v.distanceToSquared(center)
+        if (d < best) {
+          best = d
+          anchor.position.copy(v)
+        }
+      }
       sticker.add(anchor)
       pmap[n] = anchor
     })
@@ -560,7 +595,7 @@ function Post2({
     startBokeh: 7.4,
     startRange: 2.0,
     focusBokeh: 11.0,
-    focusRange: 0.15,
+    focusRange: 0.6, // 초점 거리에서 이만큼 멀어지면 최대로 흐려짐(원 0.15: 굽은 스티커 가장자리가 흐렸다)
     startBlendFrame: 48,
     endBlendFrame: RESUME_FRAMES - 50, // 末节点附近回到"起始帧"景深档（原 250−50=200）
   }

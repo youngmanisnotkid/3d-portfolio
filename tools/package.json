@@ -3,7 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "swap-stickers": "node swap-sticker-art.mjs"
+    "swap-stickers": "node swap-sticker-art.mjs",
+    "work-covers": "node make-work-covers.mjs"
   },
   "dependencies": {
     "@gltf-transform/core": "^4.1.1",

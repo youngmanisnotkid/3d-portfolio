@@ -33,7 +33,9 @@
    "file": "05-waytouos.png",
    "anchor": "focus-5",
    "size": 0.13,
-   "roll": 4
+   "roll": 4,
+   "artScale": 0.68,
+   "artOffsetY": -0.16
   },
   {
    "file": "06-compass.png",
