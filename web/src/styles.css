@@ -104,11 +104,11 @@ canvas {
   left: 0;
   right: 0;
   bottom: 0;
-  height: 35vh;
+  height: 55vh;
   z-index: 2;
   pointer-events: none;
-  /* 深墨绿；底部(100vh)alpha 0.5，向上到 65vh 处淡为 0（底部 35vh 渐隐带） */
-  background: linear-gradient(to top, rgba(9, 33, 22, 0.5) 0%, rgba(9, 33, 22, 0) 100%);
+  /* 캠퍼스 배경이 밝고 복잡해서 소개 글 뒤를 어둡게 깐다(아래 0.6 → 위 0) */
+  background: linear-gradient(to top, rgba(10, 14, 20, 0.6) 0%, rgba(10, 14, 20, 0.35) 45%, rgba(10, 14, 20, 0) 100%);
 }
 
 .scroll-cue {
@@ -117,10 +117,12 @@ canvas {
   flex-direction: column;
   align-items: center;
   gap: 10px;
-  font-size: 10px;
+  font-size: 11px;
+  font-weight: 600;
   letter-spacing: 0.32em;
   text-transform: uppercase;
-  color: var(--muted);
+  color: rgba(244, 241, 234, 0.9); /* 원 var(--muted) 0.6 */
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.55);
   pointer-events: none;
 }
 
@@ -229,13 +231,15 @@ canvas {
   letter-spacing: 0.26em;
   text-transform: uppercase;
   line-height: 1.6;
-  color: rgba(244, 241, 234, 0.46);
+  color: rgba(244, 241, 234, 0.9); /* 원 0.46: 배경 위에서 잘 안 보여 올림 */
+  font-weight: 600;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.55);
 }
 .hero-meta .hm-name {
   display: block;
   text-transform: none;
   letter-spacing: 0.12em;
-  color: rgba(244, 241, 234, 0.7);
+  color: #f4f1ea;
 }
 .hm-tl {
   top: calc(var(--m) + 16px);
@@ -243,7 +247,7 @@ canvas {
 }
 .hm-tr {
   top: calc(var(--m) + 16px);
-  right: calc(var(--m) + 20px);
+  right: calc(var(--m) + 88px); /* 오른쪽 위 EN 버튼에 가려지지 않게(원 +20px) */
   text-align: right;
 }
 .hm-bl {
@@ -284,6 +288,7 @@ canvas {
   letter-spacing: 0.01em;
   color: var(--ink);
   margin-bottom: 0.3em;
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.45);
 }
 
 .about-body {
@@ -292,8 +297,10 @@ canvas {
   font-family: 'Cormorant Upright', 'Pretendard', 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', serif;
   font-weight: 500;
   font-size: clamp(13px, 1.1vw, 17px);
-  line-height: 1.35;
+  line-height: 1.5;
   color: var(--ink);
+  /* 밝은 배경 위 흰 글씨: 글자 뒤로 어두운 번짐을 깔아 읽히게 */
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6), 0 0 14px rgba(0, 0, 0, 0.45);
 }
 
 /* 正文内 ZOOOP 链接：容器是 pointer-events:none，链接需单独开启可点 */

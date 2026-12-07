@@ -1,5 +1,5 @@
 import { Suspense, useMemo, useRef, useEffect, type MutableRefObject } from 'react'
-import { useThree, useFrame } from '@react-three/fiber'
+import { useThree, useFrame, useLoader } from '@react-three/fiber'
 import { useGLTF } from '@react-three/drei'
 import { EffectComposer, Bloom, DepthOfField, SMAA } from '@react-three/postprocessing'
 import * as THREE from 'three'
@@ -16,66 +16,52 @@ const WORKS_ENTRANCE = 50 // 作品区"入场"（画廊屏幕从底部滑入覆�
 const FPS = 24 // 所有 clip @24fps 共享时间轴；相机动画总帧数运行时从 CameraAction clip 读（见 totalFrames）
 const NODE_LINE = 0.3 // 节点"终点"参考线：条目顶部到达视口该高度(从上 30%)时锁定为该节点
 
-// 上下渐变背景球（包裹相机），两端颜色可调
-function GradientBackground() {
-  // glb 相机视角很窄(~23°)，只看到渐变中间一条；陡度把可见窄带拉伸出完整过渡
-  const top = '#6f906f'
-  const bottom = '#dbd3b5'
-  const steep = 1.4
+// 배경 이미지(서울시립대 캠퍼스): 화면을 꽉 채우게(cover) 잘라서 scene.background로 깐다.
+// scene.background는 깊이가 무한대라 DoF에 함께 흐려져, 인물·글씨가 배경보다 앞에 또렷하게 선다.
+function ImageBackground() {
+  const intensity = 0.85 // 배경 밝기(1 = 원본). 낮출수록 흰 글씨가 잘 보인다
+  const focusX = 0.5 // 가로로 잘릴 때 남길 위치(0 = 왼쪽, 1 = 오른쪽)
+  const focusY = 0.5 // 세로로 잘릴 때 남길 위치(0 = 아래, 1 = 위)
 
-  const uniforms = useMemo(
-    () => ({
-      uTop: { value: new THREE.Color() },
-      uBottom: { value: new THREE.Color() },
-      uSteep: { value: 1 },
-    }),
-    []
-  )
-  uniforms.uTop.value.set(top)
-  uniforms.uBottom.value.set(bottom)
-  uniforms.uSteep.value = steep
+  const scene = useThree((s) => s.scene)
+  const size = useThree((s) => s.size)
+  const tex = useLoader(THREE.TextureLoader, `${import.meta.env.BASE_URL}textures/campus.webp`)
 
-  return (
-    <mesh scale={100}>
-      <sphereGeometry args={[1, 32, 32]} />
-      <shaderMaterial
-        side={THREE.BackSide}
-        depthWrite={false}
-        uniforms={uniforms}
-        vertexShader={/* glsl */ `
-          varying vec3 vDir;
-          void main() {
-            vDir = normalize(position);
-            gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-          }
-        `}
-        fragmentShader={/* glsl */ `
-          uniform vec3 uTop;
-          uniform vec3 uBottom;
-          uniform float uSteep;
-          varying vec3 vDir;
-          void main() {
-            // 以地平线(y=0)为中心按陡度拉伸，narrow-fov 下也能看到完整过渡
-            float t = clamp(vDir.y * uSteep * 0.5 + 0.5, 0.0, 1.0);
-            gl_FragColor = vec4(mix(uBottom, uTop, t), 1.0);
-          }
-        `}
-      />
-    </mesh>
-  )
+  useEffect(() => {
+    tex.colorSpace = THREE.SRGBColorSpace
+    const img: any = tex.image
+    const imgAspect = img.width / img.height
+    const viewAspect = size.width / size.height
+    if (viewAspect > imgAspect) {
+      tex.repeat.set(1, imgAspect / viewAspect)
+      tex.offset.set(0, (1 - tex.repeat.y) * focusY)
+    } else {
+      tex.repeat.set(viewAspect / imgAspect, 1)
+      tex.offset.set((1 - tex.repeat.x) * focusX, 0)
+    }
+    tex.needsUpdate = true
+  }, [tex, size.width, size.height])
+
+  // Env가 마운트 때 배경을 되돌릴 수 있어서 매 프레임 확인만 한다(바뀐 경우에만 다시 지정)
+  useFrame(() => {
+    if (scene.background !== tex) scene.background = tex
+    scene.backgroundIntensity = intensity
+  })
+
+  return null
 }
 
 // 所有光源（HDRI 环境 + 半球 + 主/补方向光）
 function Lights() {
   const c = {
-    envIntensity: 0.85,
-    hemiIntensity: 1.15,
+    envIntensity: 0.75,
+    hemiIntensity: 1.0,
     hemiSky: '#ffffff',
     hemiGround: '#404040',
-    keyIntensity: 2.35,
+    keyIntensity: 2.0,
     keyColor: '#ffd9c6',
     keyPos: [5, 8, 5] as [number, number, number],
-    fillIntensity: 2.25,
+    fillIntensity: 1.4,
     fillColor: '#9fc6ff',
     fillPos: [-5, 4, -4] as [number, number, number],
   }
@@ -191,6 +177,21 @@ function Man2({
     } else {
       eyes.forEach((e) => (e.sx = 0))
     }
+    // tools/build-glb.mjs의 prune()이 빈 focus-* 노드를 지워서 glb에 앵커가 없다.
+    // 스티커는 stickers.json 순서대로 sticker0 = focus-1, sticker1 = focus-2 … 이므로,
+    // 앵커가 없으면 해당 스티커 메시 중심에 앵커를 만들어 붙인다(없으면 초점이 머리 속에 고정돼 확대 때 흐려짐).
+    POINTS.forEach((n) => {
+      if (pmap[n]) return
+      const k = Number(n.replace('focus-', ''))
+      const sticker: any = Number.isFinite(k) ? clone.getObjectByName(`sticker${k - 1}`) : null
+      if (!sticker?.isMesh) return
+      sticker.geometry.computeBoundingBox()
+      const anchor = new THREE.Object3D()
+      anchor.name = n
+      sticker.geometry.boundingBox.getCenter(anchor.position)
+      sticker.add(anchor)
+      pmap[n] = anchor
+    })
     const pts = POINTS.map((n) => pmap[n] || null)
     // 作品区锚点：优先 focus-works（旧 glb）；缺省（intro3d 统一命名不导）则复用末时间轴节点 focus-M。
     const works = focusNode || pts[pts.length - 1] || null
@@ -516,8 +517,8 @@ function Post2({
   dofRangeRef: MutableRefObject<number>
 }) {
   const post = {
-    bloomIntensity: 0.6,
-    bloomThreshold: 0.82,
+    bloomIntensity: 0.25, // 얼굴 확대 때 스티커 흰 부분이 번져 보이지 않게 낮춤(원 0.6)
+    bloomThreshold: 1.0, // 정말 밝은 곳만 빛나게(원 0.82)
     dof: true,
     startBokeh: 7.4,
     startRange: 2.0,
@@ -580,7 +581,9 @@ export default function Scene() {
   const dofRangeRef = useRef(0.15)
   return (
     <>
-      <GradientBackground />
+      <Suspense fallback={null}>
+        <ImageBackground />
+      </Suspense>
 
       <Suspense fallback={null}>
         <Lights />

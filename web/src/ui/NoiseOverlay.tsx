@@ -4,7 +4,7 @@ import { DoubleSide, Vector2 } from 'three'
 
 // 全屏胶片噪点蒙层（移植自 speakio 首页）：独立 Canvas + multiply 混合，
 // frameloop="demand" 节流到 ~0.8fps，几乎不占性能。
-const CONFIG = { zIndex: 100, opacity: 0.5, alpha: 1 }
+const CONFIG = { zIndex: 100, opacity: 0.3, alpha: 1 } // 원 0.5: 입자가 글씨를 가려서 낮춤
 const SHADER_VERSION = 'noise-v1'
 const num = (v: number) => v.toFixed(3)
 

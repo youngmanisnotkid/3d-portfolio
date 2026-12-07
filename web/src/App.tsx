@@ -152,12 +152,12 @@ export default function App() {
       {/* 固定磨砂右轨（进入履历区淡入） */}
       <motion.div className="glass-rail" style={{ opacity: railOpacity }} aria-hidden="true" />
 
-      {/* 首屏底部渐变底色，滚动后淡出 —— 暂时注释查看效果 */}
-      {/* <motion.div
+      {/* 첫 화면 아래쪽 어두운 그라데이션: 캠퍼스 배경 위 소개 글을 읽히게 함, 스크롤하면 사라짐 */}
+      <motion.div
         className="hero-gradient"
         style={{ opacity: heroGradientOpacity }}
         aria-hidden="true"
-      /> */}
+      />
 
       {/* 한/영 전환 (기본 한국어) */}
       <LangToggle lang={lang} onToggle={() => setLang((l) => (l === 'en' ? 'ko' : 'en'))} />
