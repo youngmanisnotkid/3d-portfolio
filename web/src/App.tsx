@@ -40,11 +40,12 @@ const COPY = {
 function Hero({ lang, cueOpacity }: { lang: Lang; cueOpacity: MotionValue<number> }) {
   const { title, paragraphs } = COPY[lang]
   const aboutRef = useRef(null)
-  // 触发起点提前：about 顶部位于视口 60% 处即开始（offset[0] 进度 0），到达顶部为进度 1
-  const { scrollYProgress } = useScroll({
-    target: aboutRef,
-    offset: ['start 0.6', 'start start'],
-  })
+  // 원래는 about 위치(화면 60% 지점) 기준으로 흐려져서, 화면이 낮거나 좁으면 들어오자마자
+  // 소개 글이 반쯤 흐려진 채로 보였다. 이제 실제 스크롤 거리로만 계산해 첫 화면에서는 항상 또렷하다.
+  // 진행도 0 → 1 = 스크롤 0 → 화면 높이의 60%
+  const { scrollY: pageY } = useScroll()
+  const fadeSpan = typeof window !== 'undefined' ? window.innerHeight * 0.6 : 480
+  const scrollYProgress = useTransform(pageY, [0, fadeSpan], [0, 1])
   // 透明度在 about 顶部升到约 30vh 时归 0：起点 60%→进度 p 时顶部在 0.6×(1−p)，
   // 令 =0.3 解得 p=0.5，故 opacity 区间 [0, 0.5]
   const blur = useTransform(scrollYProgress, [0, 0.5], ['blur(0px)', 'blur(16px)'])
