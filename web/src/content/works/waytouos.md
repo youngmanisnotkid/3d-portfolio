@@ -1,5 +1,6 @@
 ---
 title: waytouos · 시대로
+banner: /works/waytouos/banner.webp
 year: 2026
 role: 4인 팀 총괄 · 개발 주도
 tags: [Next.js, Supabase, 네이버 지도 API, Gemini API, Claude Code]
@@ -20,6 +21,26 @@ link: https://waytouos.vercel.app
 - 교과목 API로 시간표를 만들고 요일별 이동 동선 표시, 지금 빈 강의실 찾기
 - 공지에 적힌 장소를 Gemini가 읽어 지도에 표시하고 바로 길찾기
 - 한국어 · English · 日本語 · 中文
+
+<figure>
+  <img src="/works/waytouos/01.webp" alt="실내에서 이어지는 길찾기 화면" loading="lazy" />
+  <figcaption>미래관 33-208에서 중앙도서관까지: 건물 안 2층 → 계단 → 정문 → 바깥 길을 한 번에 안내합니다.</figcaption>
+</figure>
+
+<figure>
+  <img src="/works/waytouos/02.webp" alt="비 오는 날 실내 우선 경로 화면" loading="lazy" />
+  <figcaption>비 오는 날 옵션: 창공관을 지나가며 비 맞는 구간이 517m에서 465m로 줄어듭니다.</figcaption>
+</figure>
+
+<figure>
+  <img src="/works/waytouos/03.webp" alt="미래관 실내 지도와 장애편의시설 정보" loading="lazy" />
+  <figcaption>미래관 1층 실내 지도와 건물 정보(경사로, 승강기, 장애인화장실).</figcaption>
+</figure>
+
+<figure>
+  <img src="/works/waytouos/04.webp" alt="지금 빈 강의실 찾기 화면" loading="lazy" />
+  <figcaption>고른 시간(화요일 6교시)에 비어 있는 강의실 193곳을 건물별로 보여 줍니다.</figcaption>
+</figure>
 
 ## 제가 정한 것 / AI가 한 것
 

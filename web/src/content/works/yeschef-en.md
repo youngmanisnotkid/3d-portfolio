@@ -1,5 +1,6 @@
 ---
 title: YesChef — a hands-free AI cooking partner
+banner: /works/yeschef/banner.webp
 year: 2026
 role: Solo · AI Agent Fundamentals nanodegree capstone
 tags: [Gemini API, Vercel, PRD, screen spec]

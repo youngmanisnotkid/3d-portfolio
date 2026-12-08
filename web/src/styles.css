@@ -1372,6 +1372,20 @@ canvas {
 .wk-md li {
   margin: 0.4em 0;
 }
+/* 사진 + 설명(figure): 사진은 위아래 여백 없이, 설명은 아래 작게 */
+.wk-md figure {
+  margin: 1.8em 0;
+}
+.wk-md figure img {
+  margin: 0;
+}
+.wk-md figcaption {
+  margin-top: 0.7em;
+  font-size: 0.86em;
+  line-height: 1.5;
+  color: rgba(244, 241, 234, 0.6);
+}
+
 .wk-md img,
 .wk-md video {
   display: block;

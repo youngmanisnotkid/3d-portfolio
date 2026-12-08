@@ -1,5 +1,6 @@
 ---
 title: waytouos · 시대로
+banner: /works/waytouos/banner.webp
 year: 2026
 role: Team lead (4) · led development
 tags: [Next.js, Supabase, Naver Maps API, Gemini API, Claude Code]
@@ -20,6 +21,26 @@ Students say "meet me in room 307", but map apps know neither room numbers nor t
 - Timetables from the university course API, daily walking plans and empty-room finder
 - Gemini reads campus notices, pins the place on the map and starts directions
 - Korean · English · Japanese · Chinese
+
+<figure>
+  <img src="/works/waytouos/01.webp" alt="Route continuing from indoors" loading="lazy" />
+  <figcaption>From room 33-208 in Mirae Hall to the Central Library: 2nd floor → stairs → main entrance → outdoor path, as one route.</figcaption>
+</figure>
+
+<figure>
+  <img src="/works/waytouos/02.webp" alt="Rainy-day indoor-first route" loading="lazy" />
+  <figcaption>Rainy-day option: cutting through Changgong Hall shortens the uncovered stretch from 517 m to 465 m.</figcaption>
+</figure>
+
+<figure>
+  <img src="/works/waytouos/03.webp" alt="Mirae Hall indoor map with accessibility info" loading="lazy" />
+  <figcaption>Mirae Hall 1F indoor map with building info (ramp, elevators, accessible restrooms).</figcaption>
+</figure>
+
+<figure>
+  <img src="/works/waytouos/04.webp" alt="Empty classroom finder" loading="lazy" />
+  <figcaption>193 rooms free in the chosen period (Tue, 6th period), grouped by building.</figcaption>
+</figure>
 
 ## What I decided / what AI did
 
