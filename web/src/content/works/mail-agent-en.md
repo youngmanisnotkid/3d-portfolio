@@ -1,7 +1,7 @@
 ---
 title: Mail & notice triage agent
 year: 2026
-role: Solo · running daily since Oct 2026
+role: Solo · since Oct 2026
 tags: [AI agent, Gmail, Google Calendar]
 ---
 

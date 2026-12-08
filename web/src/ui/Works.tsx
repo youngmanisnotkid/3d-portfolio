@@ -145,6 +145,22 @@ function SectionWorks({
   )
 }
 
+// 팝업 제목 아래 줄: " · "로 나눈 조각 중 다른 조각에 이미 들어 있는 것(대소문자 무시)은 뺀다.
+// 예) "2026.11 – 현재 · 팀 총괄" + "4인 팀 총괄 · 개발 주도" → "2026.11 – 현재 · 4인 팀 총괄 · 개발 주도"
+function joinSubtitle(parts: (string | undefined)[]): string {
+  const segs = parts
+    .filter(Boolean)
+    .flatMap((p) => p!.split(/\s+·\s+/)) // 띄어 쓴 " · "만 구분자("전처리·표본"처럼 붙여 쓴 건 한 덩어리)
+    .map((x) => x.trim())
+    .filter(Boolean)
+  const low = segs.map((x) => x.toLowerCase())
+  const kept = segs.filter((_, i) =>
+    !low.some((o, j) => j !== i && o.includes(low[i]) && (o.length > low[i].length || j < i))
+  )
+  const out = kept.join('  ·  ')
+  return out.charAt(0).toUpperCase() + out.slice(1)
+}
+
 // 全屏沉浸详情：渲染该作品的 md（banner + 标题 + markdown 正文 + 外链）；
 // 无 md 时回退到占位 banner + meta/标签简介
 function WorkDetail({
@@ -164,7 +180,8 @@ function WorkDetail({
   const link = doc ? doc.link || item.link : null
   const tags = doc ? doc.tags || item.tags : null
   // 副标题不含年份；标签单独做 badge 展示
-  const sub = doc ? [item.meta, doc.role].filter(Boolean).join('  ·  ') : ''
+  // 목록 줄 정보(meta)와 md의 role이 같은 말을 겹쳐 쓰는 경우가 많아(예: "1인" + "1인 · …") 합칠 때 겹침을 뺀다
+  const sub = doc ? joinSubtitle([item.meta, doc.role]) : ''
 
   return (
     <>

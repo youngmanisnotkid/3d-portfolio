@@ -1,7 +1,7 @@
 ---
 title: 메일·공지 분류 AI 에이전트
 year: 2026
-role: 개인 · 2026.10부터 매일 운영
+role: 개인 · 2026.10부터
 tags: [AI 에이전트, Gmail, Google Calendar]
 ---
 
