@@ -1406,6 +1406,96 @@ canvas {
   border: none;
   border-top: 1px solid var(--line);
 }
+/* 역할 나누기: 내가 정한 것(주황) / AI·팀원이 한 것(회색) 두 칸 */
+.wk-split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin: 0 0 1.4em;
+}
+.wk-split section {
+  padding: 1em 1.15em 0.6em;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.03);
+}
+.wk-split h4 {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  margin: 0 0 0.5em;
+  font-size: 0.95em;
+  font-weight: 600;
+  color: var(--ink);
+}
+.wk-split h4::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+.wk-split ul {
+  margin: 0;
+  padding-left: 1.1em;
+}
+.wk-split li {
+  margin: 0.35em 0;
+  line-height: 1.6;
+}
+.wk-split li span {
+  display: inline-block;
+  margin-left: 0.4em;
+  padding: 0 0.5em;
+  border-radius: 999px;
+  font-size: 0.78em;
+  line-height: 1.7;
+  white-space: nowrap;
+  color: rgba(244, 241, 234, 0.7);
+  background: rgba(255, 255, 255, 0.08);
+}
+.wk-split-me {
+  border-color: rgba(255, 217, 179, 0.45) !important;
+  background: rgba(255, 217, 179, 0.07) !important;
+}
+.wk-split-me h4::before {
+  background: #ffd9b3;
+}
+.wk-split-me li::marker {
+  color: #ffd9b3;
+}
+.wk-split-ai h4 {
+  color: rgba(244, 241, 234, 0.75);
+}
+.wk-split-ai h4::before {
+  background: rgba(244, 241, 234, 0.45);
+}
+.wk-split-ai li {
+  color: rgba(244, 241, 234, 0.68);
+}
+@media (max-width: 640px) {
+  .wk-split {
+    grid-template-columns: 1fr;
+  }
+}
+/* 표: 머리줄과 줄 구분선 */
+.wk-md table {
+  width: 100%;
+  margin: 0 0 1.4em;
+  border-collapse: collapse;
+  font-size: 0.94em;
+}
+.wk-md th,
+.wk-md td {
+  padding: 0.55em 0.8em;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--line);
+}
+.wk-md th {
+  font-weight: 600;
+  color: var(--ink);
+  border-bottom-color: rgba(244, 241, 234, 0.3);
+}
 .wk-md code {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 0.9em;

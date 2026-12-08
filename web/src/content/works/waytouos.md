@@ -42,13 +42,27 @@ link: https://waytouos.vercel.app
   <figcaption>고른 시간(화요일 6교시)에 비어 있는 강의실 193곳을 건물별로 보여 줍니다.</figcaption>
 </figure>
 
-## 제가 정한 것 / AI가 한 것
+## 역할 나누기
 
-| 제가 정한 것 | AI·팀과 함께 한 것 |
-| --- | --- |
-| 기능 우선순위, "현장이 도면보다 정답" 원칙 | 코드 작성, 수정안 제시 (Claude Code) |
-| 직선 복도·직각 꺾임 규칙, 배포·DB 변경 승인 | 도면(DWG) → 실내 지도 변환 파이프라인 |
-| 피난안내도 사진으로 현장 검증 | 데이터 수집·전처리(팀원) |
+<div class="wk-split">
+<section class="wk-split-me">
+<h4>제가 정한 것</h4>
+<ul>
+<li>기능 우선순위, "현장이 도면보다 정답" 원칙</li>
+<li>직선 복도·직각 꺾임 규칙</li>
+<li>배포·DB 변경 승인</li>
+<li>피난안내도 사진으로 현장 검증</li>
+</ul>
+</section>
+<section class="wk-split-ai">
+<h4>AI·팀원이 한 것</h4>
+<ul>
+<li>코드 작성, 수정안 제시 <span>Claude Code</span></li>
+<li>도면(DWG) → 실내 지도 변환 파이프라인</li>
+<li>데이터 수집·전처리 <span>팀원</span></li>
+</ul>
+</section>
+</div>
 
 ## 결과
 

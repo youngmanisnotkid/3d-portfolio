@@ -42,13 +42,27 @@ Students say "meet me in room 307", but map apps know neither room numbers nor t
   <figcaption>193 rooms free in the chosen period (Tue, 6th period), grouped by building.</figcaption>
 </figure>
 
-## What I decided / what AI did
+## Who did what
 
-| I decided | Done with AI and the team |
-| --- | --- |
-| Feature priorities; "the site beats the floor plan" | Writing code and proposing fixes (Claude Code) |
-| Straight-corridor and right-angle rules; approving deploys and DB changes | Floor plan (DWG) → indoor map pipeline |
-| Field-checking against evacuation-plan photos | Data collection and preprocessing (teammates) |
+<div class="wk-split">
+<section class="wk-split-me">
+<h4>I decided</h4>
+<ul>
+<li>Feature priorities; "the site beats the floor plan"</li>
+<li>Straight-corridor and right-angle rules</li>
+<li>Approving deploys and DB changes</li>
+<li>Field-checking against evacuation-plan photos</li>
+</ul>
+</section>
+<section class="wk-split-ai">
+<h4>Done by AI and teammates</h4>
+<ul>
+<li>Writing code and proposing fixes <span>Claude Code</span></li>
+<li>Floor plan (DWG) → indoor map pipeline</li>
+<li>Data collection and preprocessing <span>Teammates</span></li>
+</ul>
+</section>
+</div>
 
 ## Results
 
