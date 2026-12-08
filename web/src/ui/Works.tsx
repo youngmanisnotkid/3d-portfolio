@@ -8,12 +8,34 @@ import { getWorkDoc } from '../data/workDocs'
 
 const EASE = [0.22, 1, 0.36, 1]
 
+// 팝업에 띄울 작품의 "자리"(몇 번째 섹션·그룹·항목). 항목 객체 대신 자리를 기억해야
+// 팝업이 열린 채 언어를 바꿔도 같은 자리의 다른 언어 항목으로 바로 바뀐다.
+type WorkKey = { s: number; g: number; i: number } // g = -1 이면 items, 아니면 groups[g]
+
+function findItem(data: WorksLang, k: WorkKey | null): WorkListItem | null {
+  if (!k) return null
+  const sec = data.sections[k.s]
+  if (!sec) return null
+  if (k.g < 0) return sec.items?.[k.i] ?? null
+  const name = sec.groups?.[k.g]?.items[k.i]
+  return name ? { name } : null
+}
+
 // 极简清单的一行：作品名靠左、数据(播放量/标签)靠右、发丝线分隔；整行可点开全屏详情
-function WorkLine({ item, onOpen }: { item: WorkListItem; onOpen: (item: WorkListItem) => void }) {
+// 오른쪽 "프로젝트 보기 →" 알약: 겉보기에도 눌러서 여는 항목이라는 걸 알 수 있게
+function WorkLine({
+  item,
+  openLabel,
+  onOpen,
+}: {
+  item: WorkListItem
+  openLabel: string
+  onOpen: () => void
+}) {
   const hasMeta = item.meta || (item.tags && item.tags.length)
   return (
     <li className="wk-line">
-      <button className="wk-line-btn" onClick={() => onOpen(item)}>
+      <button className="wk-line-btn" onClick={onOpen} aria-haspopup="dialog">
         <span className="wk-line-name">{item.name}</span>
         {hasMeta && (
           <span className="wk-line-meta">
@@ -26,6 +48,9 @@ function WorkLine({ item, onOpen }: { item: WorkListItem; onOpen: (item: WorkLis
               ))}
           </span>
         )}
+        <span className="wk-line-open" aria-hidden="true">
+          {openLabel} <span className="wk-line-open-arrow">→</span>
+        </span>
       </button>
     </li>
   )
@@ -34,12 +59,14 @@ function WorkLine({ item, onOpen }: { item: WorkListItem; onOpen: (item: WorkLis
 // 一张全高板块卡：左侧整高配图，右侧文字（编号 + 标题 + 清单）
 function SectionCard({
   section,
+  index,
   data,
   onOpen,
 }: {
   section: WorkSection
+  index: number
   data: WorksLang
-  onOpen: (item: WorkListItem) => void
+  onOpen: (k: WorkKey) => void
 }) {
   const [coverError, setCoverError] = useState(false)
   const cover = SECTION_COVERS[section.id]
@@ -59,7 +86,7 @@ function SectionCard({
           </div>
         )}
       </div>
-      <SectionWorks section={section} data={data} onOpen={onOpen} />
+      <SectionWorks section={section} index={index} data={data} onOpen={onOpen} />
     </div>
   )
 }
@@ -67,19 +94,21 @@ function SectionCard({
 // 板块内的作品清单（items 扁平 / groups 分组 / awards · footer 底部小字）
 function SectionWorks({
   section,
+  index,
   data,
   onOpen,
 }: {
   section: WorkSection
+  index: number
   data: WorksLang
-  onOpen: (item: WorkListItem) => void
+  onOpen: (k: WorkKey) => void
 }) {
   return (
     <div className="wk-card-body">
       {section.items && (
         <ul className="wk-list">
           {section.items.map((it, i) => (
-            <WorkLine key={i} item={it} onOpen={onOpen} />
+            <WorkLine key={i} item={it} openLabel={data.openLabel} onOpen={() => onOpen({ s: index, g: -1, i })} />
           ))}
         </ul>
       )}
@@ -90,7 +119,12 @@ function SectionWorks({
             <div className="wk-sub-head">{g.heading}</div>
             <ul className="wk-list">
               {g.items.map((it, i) => (
-                <WorkLine key={i} item={{ name: it }} onOpen={onOpen} />
+                <WorkLine
+                  key={i}
+                  item={{ name: it }}
+                  openLabel={data.openLabel}
+                  onOpen={() => onOpen({ s: index, g: gi, i })}
+                />
               ))}
             </ul>
           </div>
@@ -218,7 +252,9 @@ export default function Works({ lang, innerRef }: { lang: 'ko' | 'en'; innerRef:
   const sections = data.sections
   const count = sections.length
 
-  const [active, setActive] = useState<WorkListItem | null>(null) // 当前打开详情的作品 item
+  const [activeKey, setActiveKey] = useState<WorkKey | null>(null) // 팝업에 띄운 작품의 자리
+  const active = findItem(data, activeKey) // 지금 언어로 다시 찾는다 → 언어를 바꾸면 팝업도 즉시 바뀜
+  const setActive = (k: WorkKey | null) => setActiveKey(k)
 
   // 竖滚 pin 转横移：测量整排卡片的实际可横移距离（px），竖滚进度 → 横移
   const galleryRef = useRef<HTMLDivElement>(null)
@@ -251,8 +287,8 @@ export default function Works({ lang, innerRef }: { lang: 'ko' | 'en'; innerRef:
 
   // 详情打开时锁滚动 + ESC 关闭
   useEffect(() => {
-    if (!active) return
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setActive(null)
+    if (!activeKey) return
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setActiveKey(null)
     window.addEventListener('keydown', onKey)
     const prev = document.body.style.overflow
     document.body.style.overflow = 'hidden'
@@ -260,7 +296,7 @@ export default function Works({ lang, innerRef }: { lang: 'ko' | 'en'; innerRef:
       window.removeEventListener('keydown', onKey)
       document.body.style.overflow = prev
     }
-  }, [active])
+  }, [activeKey])
 
   return (
     <section className="works" lang={lang} ref={innerRef}>
@@ -273,8 +309,8 @@ export default function Works({ lang, innerRef }: { lang: 'ko' | 'en'; innerRef:
           <span className="wk-gallery-title">{data.title}</span>
 
           <motion.div className="wk-track" ref={trackRef} style={{ x }}>
-            {sections.map((s) => (
-              <SectionCard key={s.id} section={s} data={data} onOpen={setActive} />
+            {sections.map((s, si) => (
+              <SectionCard key={s.id} section={s} index={si} data={data} onOpen={setActive} />
             ))}
           </motion.div>
 
@@ -290,7 +326,7 @@ export default function Works({ lang, innerRef }: { lang: 'ko' | 'en'; innerRef:
       <AnimatePresence>
         {active && (
           <WorkDetail
-            key={active.slug || active.name}
+            key={`${activeKey!.s}-${activeKey!.g}-${activeKey!.i}`}
             item={active}
             data={data}
             onClose={() => setActive(null)}

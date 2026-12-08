@@ -1051,7 +1051,7 @@ canvas {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: clamp(16px, 4vw, 64px);
+  gap: clamp(14px, 1.8vw, 28px); /* "프로젝트 보기" 알약이 들어가 칸이 늘어서 간격을 줄임(원 4vw) */
   width: 100%;
   padding: clamp(14px, 2.2vh, 26px) 0;
   border: none;
@@ -1069,6 +1069,7 @@ canvas {
 }
 
 .wk-line-name {
+  flex: 1;
   font-size: clamp(13px, 1.35vw, 16px);
   font-weight: 400;
   line-height: 1.35;
@@ -1081,6 +1082,39 @@ canvas {
   color: #ffd9b3;
 }
 
+/* 행 오른쪽 "프로젝트 보기 →" 알약: EN 버튼과 같은 모양. 눌러서 여는 항목임을 겉으로 보여 준다 */
+.wk-line-open {
+  flex: none;
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  color: var(--ink);
+  background: rgba(12, 16, 24, 0.55);
+  border: 1px solid rgba(244, 241, 234, 0.3);
+  border-radius: 999px;
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+.wk-line-open-arrow {
+  display: inline-block;
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.wk-line-btn:hover .wk-line-open,
+.wk-line-btn:focus-visible .wk-line-open {
+  color: #1d2124;
+  background: #ffd9b3;
+  border-color: #ffd9b3;
+}
+.wk-line-btn:hover .wk-line-open-arrow,
+.wk-line-btn:focus-visible .wk-line-open-arrow {
+  transform: translateX(3px);
+}
+
 /* 右侧数据：播放量(暖色) + 标签(弱化)，以 · 连排 */
 .wk-line-meta {
   flex: none;
@@ -1090,7 +1124,7 @@ canvas {
   align-items: baseline;
   gap: 0 0.6em;
   text-align: right;
-  max-width: 46%;
+  max-width: 38%;
 }
 .wk-line-num {
   font-size: clamp(11px, 1.15vw, 13px);
@@ -1551,6 +1585,10 @@ canvas {
     max-width: 100%;
     justify-content: flex-start;
     text-align: left;
+  }
+  .wk-line-open {
+    align-self: flex-start;
+    margin-top: 6px;
   }
 
   /* 窄屏字号整体放大一档，作品文字更醒目 */
