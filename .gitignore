@@ -14,3 +14,6 @@ deploy/
 
 # tools/ 의존성
 node_modules
+
+# 작품 사진 원본(크고 위치정보가 있을 수 있음). 줄인 사진만 web/public/works/에 커밋
+tools/work-photos/*/

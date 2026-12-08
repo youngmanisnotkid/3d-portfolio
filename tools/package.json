@@ -4,7 +4,8 @@
   "type": "module",
   "scripts": {
     "swap-stickers": "node swap-sticker-art.mjs",
-    "work-covers": "node make-work-covers.mjs"
+    "work-covers": "node make-work-covers.mjs",
+    "work-photos": "node make-work-photos.mjs"
   },
   "dependencies": {
     "@gltf-transform/core": "^4.1.1",

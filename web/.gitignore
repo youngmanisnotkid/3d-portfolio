@@ -8,10 +8,12 @@ dist-ssr
 .playwright-mcp
 *.log
 
-# 作品媒体（视频/大图）：体积大且属个人内容，不入 git。
-# 仅保留板块封面占位图（public/works/covers/），其余媒体请自行放置或走 CDN。
-public/works/*
-!public/works/covers/
+# 작품 사진: public/works/<slug>/ 의 이미지(tools/work-photos에서 줄여 만든 webp)는 배포에 포함한다.
+# 영상은 용량이 커서 git에 넣지 않는다(유튜브 등 링크나 별도 저장소 사용).
+public/works/**/*.mp4
+public/works/**/*.mov
+public/works/**/*.m4v
+public/works/**/*.webm
 
 # 压缩脚本日志
 scripts/compress-media.log
